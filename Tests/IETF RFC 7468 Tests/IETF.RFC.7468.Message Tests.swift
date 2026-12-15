@@ -109,7 +109,7 @@ extension IETF.RFC.`7468`.Message.Test.Unit {
         let body = lines.dropFirst().dropLast().map { line in
             String(line.prefix(10)) + " \t" + String(line.dropFirst(10)) + "\u{0B}\u{0C} "
         }
-        let lax = "\n  \t" + lines[0] + "\r\n\r\n \n" + body.joined(separator: "\r\n") + "\n" + lines[lines.count - 1] + " \n\n"
+        let lax = "\n  \t" + lines[0] + "\r\n\r\n \n" + body.joined(separator: "\r\n") + "\n" + (lines.last ?? "") + " \n\n"
         #expect(try IETF.RFC.`7468`.Message(ascii: lax) == expected)
     }
 
@@ -119,7 +119,7 @@ extension IETF.RFC.`7468`.Message.Test.Unit {
         let expected = try IETF.RFC.`7468`.Message(ascii: text)
         let lines = text.split(separator: "\n")
         let body = lines.dropFirst().dropLast().joined()
-        #expect(try IETF.RFC.`7468`.Message(ascii: lines[0] + "\n" + body + "\n" + lines[lines.count - 1]) == expected)
+        #expect(try IETF.RFC.`7468`.Message(ascii: lines[0] + "\n" + body + "\n" + (lines.last ?? "")) == expected)
     }
 
     @Test
@@ -189,7 +189,7 @@ extension IETF.RFC.`7468`.Message.Test.`Edge Case` {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
         #expect(lines.first == "-----BEGIN PRIVATE KEY-----")
         #expect(lines.dropLast().last == "-----END PRIVATE KEY-----")
-        #expect(lines.last == "")
+        #expect(lines.last?.isEmpty == true)
         let body = lines.dropFirst().dropLast(2)
         #expect(body.dropLast().allSatisfy { $0.count == 64 })
         #expect(body.allSatisfy { (1...64).contains($0.count) })
