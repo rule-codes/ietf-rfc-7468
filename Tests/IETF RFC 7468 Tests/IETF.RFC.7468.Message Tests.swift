@@ -259,6 +259,24 @@ extension IETF.RFC.`7468`.Message.Test.Integration {
     }
 
     @Test
+    func `Two messages with no line end between them read as two`() throws(IETF.RFC.`7468`.Error) {
+        let text = IETF.RFC.`7468`.Message.Test.cms + IETF.RFC.`7468`.Message.Test.publicKey
+        let messages = try [IETF.RFC.`7468`.Message](ascii: text)
+        #expect(messages.map(\.label) == [.cms, .publicKey])
+    }
+
+    @Test
+    func `A message after a byte order mark is read`() throws(IETF.RFC.`7468`.Error) {
+        let message = try IETF.RFC.`7468`.Message(ascii: "\u{FEFF}" + IETF.RFC.`7468`.Message.Test.cms)
+        #expect(message.label == .cms)
+    }
+
+    @Test
+    func `A boundary of six hyphens is no boundary`() throws(IETF.RFC.`7468`.Error) {
+        #expect(try [IETF.RFC.`7468`.Message](ascii: "------BEGIN CMS-----\nAAEC\n-----END CMS-----\n").isEmpty)
+    }
+
+    @Test
     func `Messages written one after another read back`() throws(IETF.RFC.`7468`.Error) {
         let messages = try IETF.RFC.`7468`.Message.Test.examples.map { example throws(IETF.RFC.`7468`.Error) in
             try IETF.RFC.`7468`.Message(ascii: example.text)

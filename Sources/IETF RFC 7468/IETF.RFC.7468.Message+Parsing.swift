@@ -6,7 +6,7 @@ extension IETF.RFC.`7468`.Message {
     static func preEncapsulationBoundary(in text: [UInt8], from start: Array<UInt8>.Index) -> Array<UInt8>.Index? {
         var position = start
         while let found = occurrence(of: Self.dashes, in: text, from: position) {
-            let follows = found == text.startIndex || isWhitespace(text[found - 1])
+            let follows = found == start || text[found - 1] != ASCII.Code.hyphen.underlying
             if follows, starts(text, with: Self.begin, at: found + Self.dashes.count) {
                 return found + Self.dashes.count + Self.begin.count
             }
