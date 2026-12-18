@@ -8,6 +8,7 @@ extension IETF.RFC.`7468`.Label: ASCII.Parseable {
         characters.reserveCapacity(bytes.count)
         var separated = false
         for byte in bytes {
+            guard byte.bitPattern < 0x80 else { throw .invalidLabel }
             let code = ASCII.Code(byte.bitPattern)
             if code == .hyphen || code == .space {
                 guard !characters.isEmpty, !separated else { throw .invalidLabel }
