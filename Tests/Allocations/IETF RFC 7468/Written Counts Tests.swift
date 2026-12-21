@@ -10,7 +10,11 @@
         @Test
         func `IETF.RFC.7468.Label.init(_: some StringProtocol) makes at most 1 allocation`() {
             Self.record("IETF.RFC.`7468`.Label.init(_: some StringProtocol)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`7468`.Label(Self.labelText))
+                do throws(IETF.RFC.`7468`.Error) {
+                    Benchmark.consume(try IETF.RFC.`7468`.Label(Self.labelText))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -19,14 +23,22 @@
         @Test
         func `IETF.RFC.7468.Message.init(ascii: some StringProtocol) makes at most 6 allocations`() {
             Self.record("IETF.RFC.`7468`.Message.init(ascii: some StringProtocol)", expected: 6) {
-                Benchmark.consume(try? IETF.RFC.`7468`.Message(ascii: Self.messageText))
+                do throws(IETF.RFC.`7468`.Error) {
+                    Benchmark.consume(try IETF.RFC.`7468`.Message(ascii: Self.messageText))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
         @Test
         func `Array.init(ascii: some StringProtocol) makes at most 6 allocations`() {
             Self.record("Array.init(ascii: some StringProtocol)", expected: 6) {
-                Benchmark.consume(try? [IETF.RFC.`7468`.Message](ascii: Self.messageText))
+                do throws(IETF.RFC.`7468`.Error) {
+                    Benchmark.consume(try [IETF.RFC.`7468`.Message](ascii: Self.messageText))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
     }
