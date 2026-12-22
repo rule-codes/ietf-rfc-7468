@@ -1,5 +1,5 @@
 extension IETF.RFC.`7468` {
-    @frozen public struct Message: Hashable, Sendable {
+    @frozen public struct Message: Hashable {
         public var label: IETF.RFC.`7468`.Label
 
         public var contents: [UInt8]
