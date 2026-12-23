@@ -5,14 +5,24 @@ public import IETF_RFC_4648
 extension IETF.RFC.`7468`.Message: ASCII.Parseable {
     @inlinable public init<Bytes: Swift.Collection>(ascii bytes: Bytes) throws(IETF.RFC.`7468`.Error)
     where Bytes.Element == Byte {
-        let messages = try [Self](ascii: bytes)
+        try self.init(ascii: bytes, strictness: .lax)
+    }
+
+    @inlinable public init<Bytes: Swift.Collection>(
+        ascii bytes: Bytes,
+        strictness: IETF.RFC.`7468`.Strictness
+    ) throws(IETF.RFC.`7468`.Error) where Bytes.Element == Byte {
+        let messages = try [Self](ascii: bytes, strictness: strictness)
         guard let message = messages.first else { throw .noMessage }
         guard messages.count == 1 else { throw .severalMessages }
         self = message
     }
 
-    @inlinable public init(ascii text: some StringProtocol) throws(IETF.RFC.`7468`.Error) {
-        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
+    @inlinable public init(
+        ascii text: some StringProtocol,
+        strictness: IETF.RFC.`7468`.Strictness = .lax
+    ) throws(IETF.RFC.`7468`.Error) {
+        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)), strictness: strictness)
     }
 }
 

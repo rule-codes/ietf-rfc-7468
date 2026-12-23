@@ -6,18 +6,22 @@ extension IETF.RFC.`7468`.Message {
     @inlinable static func preEncapsulationBoundary<Bytes: Swift.Collection>(
         in text: Bytes,
         from start: Bytes.Index
-    ) -> Bytes.Index? where Bytes.Element == Byte {
+    ) -> (end: Bytes.Index, startsLine: Bool)? where Bytes.Element == Byte {
         var position = start
         var previousIsHyphen = false
+        var startsLine = start == text.startIndex
         while position != text.endIndex {
-            let isHyphen = text[position].bitPattern == ASCII.Code.hyphen.underlying
+            let octet = text[position].bitPattern
+            let isHyphen = octet == ASCII.Code.hyphen.underlying
             if isHyphen, !previousIsHyphen, starts(text, with: Self.dashes, at: position),
                 let afterDashes = advance(text, position, by: Self.dashes.count),
-                starts(text, with: Self.begin, at: afterDashes)
+                starts(text, with: Self.begin, at: afterDashes),
+                let end = advance(text, afterDashes, by: Self.begin.count)
             {
-                return advance(text, afterDashes, by: Self.begin.count)
+                return (end, startsLine)
             }
             previousIsHyphen = isHyphen
+            startsLine = octet == ASCII.Code.lf.underlying || octet == ASCII.Code.cr.underlying
             position = text.index(after: position)
         }
         return nil
@@ -25,7 +29,9 @@ extension IETF.RFC.`7468`.Message {
 
     @inlinable static func message<Bytes: Swift.Collection>(
         in text: Bytes,
-        after start: Bytes.Index
+        after start: Bytes.Index,
+        startsLine: Bool,
+        strictness: IETF.RFC.`7468`.Strictness
     ) throws(IETF.RFC.`7468`.Error) -> (Self, Bytes.Index) where Bytes.Element == Byte {
         guard let labelEnd = occurrence(of: Self.dashes, in: text, from: start) else { throw .invalidLabel }
         let label = try IETF.RFC.`7468`.Label(ascii: text[start..<labelEnd])
@@ -41,15 +47,34 @@ extension IETF.RFC.`7468`.Message {
         }
         let endLabel = try IETF.RFC.`7468`.Label(ascii: text[endLabelStart..<endLabelEnd])
         guard endLabel == label else { throw .mismatchedLabel(begin: label, end: endLabel) }
-        let contents = try Self.contents(of: text[bodyStart..<bodyEnd], label: label)
         guard let next = advance(text, endLabelEnd, by: Self.dashes.count) else { throw .unterminated(label) }
+        if strictness == .strict {
+            guard startsLine, afterLineEnd(in: text, at: next) != nil else { throw .broken(.boundary, in: label) }
+        }
+        let contents = try Self.contents(of: text[bodyStart..<bodyEnd], label: label, strictness: strictness)
         return (Self(label: label, contents: contents), next)
     }
 
     @inlinable static func contents<Bytes: Swift.Collection>(
         of body: Bytes,
-        label: IETF.RFC.`7468`.Label
+        label: IETF.RFC.`7468`.Label,
+        strictness: IETF.RFC.`7468`.Strictness
     ) throws(IETF.RFC.`7468`.Error) -> [UInt8] where Bytes.Element == Byte {
+        let codes =
+            switch strictness {
+            case .lax: try laxCodes(of: body, label: label)
+            case .strict: try strictCodes(of: body, label: label)
+            }
+        guard let decoded = IETF.RFC.`4648`.Base64.decode(codes, strictness: .lenient) else {
+            throw .invalidBase64(label)
+        }
+        return decoded.map(\.bitPattern)
+    }
+
+    @inlinable static func laxCodes<Bytes: Swift.Collection>(
+        of body: Bytes,
+        label: IETF.RFC.`7468`.Label
+    ) throws(IETF.RFC.`7468`.Error) -> [ASCII.Code] where Bytes.Element == Byte {
         var codes: [ASCII.Code] = []
         codes.reserveCapacity(body.count + 3)
         for octet in body where !isWhitespace(octet.bitPattern) {
@@ -59,10 +84,7 @@ extension IETF.RFC.`7468`.Message {
         if codes.last != .equalsSign {
             while !codes.count.isMultiple(of: 4) { codes.append(.equalsSign) }
         }
-        guard let decoded = IETF.RFC.`4648`.Base64.decode(codes, strictness: .lenient) else {
-            throw .invalidBase64(label)
-        }
-        return decoded.map(\.bitPattern)
+        return codes
     }
 
     @inlinable static func isWhitespace(_ octet: UInt8) -> Bool {
