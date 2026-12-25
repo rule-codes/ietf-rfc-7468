@@ -1,5 +1,5 @@
 extension IETF.RFC.`7468` {
-    @frozen public enum Strictness: Hashable, Sendable {
+    @frozen public enum Strictness: Hashable {
         case lax
         case strict
     }
