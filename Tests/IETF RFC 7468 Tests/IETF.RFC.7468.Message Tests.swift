@@ -204,6 +204,34 @@ extension IETF.RFC.`7468`.Message.Test.`Edge Case` {
         #expect(message.label != .certificate)
         #expect(message.contents.count == 288)
     }
+
+    @Test
+    func `The X.509 CERTIFICATE example of appendix A keeps its own label`() throws(IETF.RFC.`7468`.Error) {
+        let message = try IETF.RFC.`7468`.Message(ascii: IETF.RFC.`7468`.Message.Test.dottedCertificate)
+        let standard = try IETF.RFC.`7468`.Message(ascii: IETF.RFC.`7468`.Message.Test.x509Certificate)
+        #expect(message.label == (try IETF.RFC.`7468`.Label("X.509 CERTIFICATE")))
+        #expect(message.label != .certificate)
+        #expect(message.contents == standard.contents)
+    }
+
+    @Test
+    func `The NEW CERTIFICATE REQUEST example of appendix A keeps its own label`() throws(IETF.RFC.`7468`.Error) {
+        let message = try IETF.RFC.`7468`.Message(ascii: IETF.RFC.`7468`.Message.Test.newCertificateRequest)
+        let standard = try IETF.RFC.`7468`.Message(ascii: IETF.RFC.`7468`.Message.Test.certificateRequest)
+        #expect(message.label == (try IETF.RFC.`7468`.Label("NEW CERTIFICATE REQUEST")))
+        #expect(message.label != .certificateRequest)
+        #expect(message.contents == standard.contents)
+    }
+
+    @Test
+    func `The CERTIFICATE CHAIN example of appendix A keeps its own label`() throws(IETF.RFC.`7468`.Error) {
+        let message = try IETF.RFC.`7468`.Message(ascii: IETF.RFC.`7468`.Message.Test.certificateChain)
+        let standard = try IETF.RFC.`7468`.Message(ascii: IETF.RFC.`7468`.Message.Test.pkcs7)
+        #expect(message.label == (try IETF.RFC.`7468`.Label("CERTIFICATE CHAIN")))
+        #expect(message.label != .certificate)
+        #expect(message.label != .pkcs7)
+        #expect(message.contents == standard.contents)
+    }
 }
 
 extension IETF.RFC.`7468`.Message.Test.Integration {
