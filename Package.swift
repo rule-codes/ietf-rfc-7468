@@ -27,6 +27,7 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
@@ -35,6 +36,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 7468"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
