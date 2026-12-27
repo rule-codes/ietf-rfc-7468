@@ -149,6 +149,20 @@ extension IETF.RFC.`7468`.Message.Test.`Edge Case` {
         }
     }
 
+    @Test(arguments: ["", "-----END CERTIFICATE", "-----END ", "-----END", "-----"])
+    func `Text that ends before its post-encapsulation boundary does is refused`(end: String) {
+        #expect(throws: IETF.RFC.`7468`.Error.unterminated(.certificate)) {
+            try IETF.RFC.`7468`.Message(ascii: "-----BEGIN CERTIFICATE-----\nAAEC\n" + end)
+        }
+    }
+
+    @Test(arguments: ["", "CERTIFICATE", "CERTIFICATE----", "CERTIFICATE\nAAEC\n"])
+    func `A pre-encapsulation boundary that never closes has no label`(rest: String) {
+        #expect(throws: IETF.RFC.`7468`.Error.invalidLabel) {
+            try IETF.RFC.`7468`.Message(ascii: "-----BEGIN " + rest)
+        }
+    }
+
     @Test
     func `A second pre-encapsulation boundary before the end is refused`() {
         let text = "-----BEGIN CERTIFICATE-----\nAAEC\n-----BEGIN CERTIFICATE-----\nAAEC\n-----END CERTIFICATE-----\n"
@@ -300,9 +314,10 @@ extension IETF.RFC.`7468`.Message.Test.Integration {
         #expect(message.label == .cms)
     }
 
-    @Test
-    func `A boundary of six hyphens is no boundary`() throws(IETF.RFC.`7468`.Error) {
-        #expect(try [IETF.RFC.`7468`.Message](ascii: "------BEGIN CMS-----\nAAEC\n-----END CMS-----\n").isEmpty)
+    @Test(arguments: [6, 7, 10, 15])
+    func `A boundary of more than five hyphens is no boundary`(count: Int) throws(IETF.RFC.`7468`.Error) {
+        let text = String(repeating: "-", count: count) + "BEGIN CMS-----\nAAEC\n-----END CMS-----\n"
+        #expect(try [IETF.RFC.`7468`.Message](ascii: text).isEmpty)
     }
 
     @Test

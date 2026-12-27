@@ -6,29 +6,21 @@ extension IETF.RFC.`7468`.Label: ASCII.Parseable {
     @inlinable public init<Bytes: Swift.Collection>(ascii bytes: Bytes) throws(IETF.RFC.`7468`.Error)
     where Bytes.Element == Byte {
         var separated = false
-        var count = 0
+        var isFirst = true
         for byte in bytes {
             guard byte.bitPattern < 0x80 else { throw .invalidLabel }
             let code = ASCII.Code(byte.bitPattern)
             if code == .hyphen || code == .space {
-                guard count > 0, !separated else { throw .invalidLabel }
+                guard !isFirst, !separated else { throw .invalidLabel }
                 separated = true
             } else {
                 guard Self.isLabelCharacter(code) else { throw .invalidLabel }
                 separated = false
             }
-            count += 1
+            isFirst = false
         }
         guard !separated else { throw .invalidLabel }
-        var iterator = bytes.makeIterator()
-        self.init(
-            characters: unsafe [ASCII.Code](unsafeUninitializedCapacity: count) { buffer, initialized in
-                while let byte = iterator.next() {
-                    unsafe buffer.initializeElement(at: initialized, to: ASCII.Code(byte.bitPattern))
-                    initialized += 1
-                }
-            }
-        )
+        self.init(characters: bytes.map { ASCII.Code($0.bitPattern & 0x7F) })
     }
 
     @inlinable public init(_ text: some StringProtocol) throws(IETF.RFC.`7468`.Error) {
@@ -51,12 +43,6 @@ extension IETF.RFC.`7468`.Label: ASCII.Serializable {
 
 extension IETF.RFC.`7468`.Label: CustomStringConvertible {
     public var description: String {
-        let characters = self.characters
-        return String(unsafeUninitializedCapacity: characters.count) { buffer in
-            for index in characters.indices {
-                unsafe buffer.initializeElement(at: index, to: characters[index].underlying)
-            }
-            return characters.count
-        }
+        characters.withUnsafeBytes { unsafe String(decoding: $0, as: UTF8.self) }
     }
 }

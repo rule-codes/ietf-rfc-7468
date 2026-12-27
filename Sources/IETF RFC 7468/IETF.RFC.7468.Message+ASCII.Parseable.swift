@@ -38,12 +38,10 @@ extension IETF.RFC.`7468`.Message: ASCII.Serializable {
         buffer.append(contentsOf: Self.dashes)
         buffer.append(.lf)
         let contents = serializable.contents
-        var start = contents.startIndex
-        while start < contents.endIndex {
-            let end = min(start + Self.lineBytes, contents.endIndex)
-            IETF.RFC.`4648`.Base64.encode(contents[start..<end].lazy.map(Byte.init(bitPattern:)), into: &buffer)
+        for start in stride(from: 0, to: contents.count, by: 48) {
+            let line = contents.dropFirst(start).prefix(48)
+            IETF.RFC.`4648`.Base64.encode(line.lazy.map(Byte.init(bitPattern:)), into: &buffer)
             buffer.append(.lf)
-            start = end
         }
         buffer.append(contentsOf: Self.dashes)
         buffer.append(contentsOf: Self.end)
@@ -54,8 +52,6 @@ extension IETF.RFC.`7468`.Message: ASCII.Serializable {
 }
 
 extension IETF.RFC.`7468`.Message {
-    @usableFromInline static let lineBytes = 48
-
     @usableFromInline static let dashes: [ASCII.Code] = [.hyphen, .hyphen, .hyphen, .hyphen, .hyphen]
 
     @usableFromInline static let begin: [ASCII.Code] = [.B, .E, .G, .I, .N, .space]

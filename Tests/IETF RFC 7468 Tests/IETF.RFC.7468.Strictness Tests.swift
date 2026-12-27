@@ -18,6 +18,7 @@ import Testing
         Refusal(text: text(body: "AAEC\nAAEC\n"), rule: .lineLength),
         Refusal(text: text(body: line + "AAEC\n"), rule: .lineLength),
         Refusal(text: text(body: String(line.dropLast(4)) + "\n" + line + "\n"), rule: .lineLength),
+        Refusal(text: text(body: "AAEC\n AAEC\n"), rule: .lineLength),
         Refusal(text: text(body: "AA EC\n"), rule: .whitespace),
         Refusal(text: text(body: "AAEC \n"), rule: .whitespace),
         Refusal(text: text(body: "\tAAEC\n"), rule: .whitespace),
@@ -60,6 +61,13 @@ import Testing
         }
         #expect(throws: IETF.RFC.`7468`.Error.broken(refusal.rule, in: .cms)) {
             try [IETF.RFC.`7468`.Message](ascii: refusal.text, strictness: .strict)
+        }
+    }
+
+    @Test
+    func `A last line of 65 characters is refused for its length`() {
+        #expect(throws: IETF.RFC.`7468`.Error.broken(.lineLength, in: .cms)) {
+            try IETF.RFC.`7468`.Message(ascii: Self.text(body: Self.line + "A\n"), strictness: .strict)
         }
     }
 

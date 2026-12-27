@@ -1,25 +1,21 @@
 import ASCII
 
 extension IETF.RFC.`7468`.Label {
-    public static let certificate = Self(text: "CERTIFICATE")
+    public static let certificate = Self(characters: [.C, .E, .R, .T, .I, .F, .I, .C, .A, .T, .E])
 
-    public static let x509CRL = Self(text: "X509 CRL")
+    public static let x509CRL = Self(characters: [.X, .`5`, .`0`, .`9`, .space, .C, .R, .L])
 
-    public static let certificateRequest = Self(text: "CERTIFICATE REQUEST")
+    public static let certificateRequest = Self(characters: [.C, .E, .R, .T, .I, .F, .I, .C, .A, .T, .E, .space, .R, .E, .Q, .U, .E, .S, .T])
 
-    public static let pkcs7 = Self(text: "PKCS7")
+    public static let pkcs7 = Self(characters: [.P, .K, .C, .S, .`7`])
 
-    public static let cms = Self(text: "CMS")
+    public static let cms = Self(characters: [.C, .M, .S])
 
-    public static let privateKey = Self(text: "PRIVATE KEY")
+    public static let privateKey = Self(characters: [.P, .R, .I, .V, .A, .T, .E, .space, .K, .E, .Y])
 
-    public static let encryptedPrivateKey = Self(text: "ENCRYPTED PRIVATE KEY")
+    public static let encryptedPrivateKey = Self(characters: [.E, .N, .C, .R, .Y, .P, .T, .E, .D, .space, .P, .R, .I, .V, .A, .T, .E, .space, .K, .E, .Y])
 
-    public static let attributeCertificate = Self(text: "ATTRIBUTE CERTIFICATE")
+    public static let attributeCertificate = Self(characters: [.A, .T, .T, .R, .I, .B, .U, .T, .E, .space, .C, .E, .R, .T, .I, .F, .I, .C, .A, .T, .E])
 
-    public static let publicKey = Self(text: "PUBLIC KEY")
-
-    init(text: String) {
-        self.init(characters: text.utf8.map(ASCII.Code.init))
-    }
+    public static let publicKey = Self(characters: [.P, .U, .B, .L, .I, .C, .space, .K, .E, .Y])
 }

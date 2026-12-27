@@ -5,51 +5,51 @@ extension IETF.RFC.`7468`.Message {
     @inlinable static func strictCodes<Bytes: Swift.Collection>(
         of body: Bytes,
         label: IETF.RFC.`7468`.Label
-    ) throws(IETF.RFC.`7468`.Error) -> [ASCII.Code] where Bytes.Element == Byte {
-        guard var position = afterLineEnd(in: body, at: body.startIndex) else { throw .broken(.boundary, in: label) }
-        guard position != body.endIndex else { throw .broken(.emptyBody, in: label) }
+    ) throws(IETF.RFC.`7468`.Error) -> [ASCII.Code] where Bytes.Element == Byte, Bytes.SubSequence == Bytes {
+        guard let lines = suffix(ofLineEnding: body) else { throw .broken(.boundary, in: label) }
+        guard !lines.isEmpty else { throw .broken(.emptyBody, in: label) }
         var codes: [ASCII.Code] = []
         codes.reserveCapacity(body.count)
         var length = 0
-        while position != body.endIndex {
-            if let next = afterLineEnd(in: body, at: position) {
+        var isFull = true
+        var followsReturn = false
+        for byte in lines {
+            let octet = byte.bitPattern
+            if isWhitespace(octet) {
+                guard isLineEnding(octet) else { throw .broken(isFull ? .whitespace : .lineLength, in: label) }
+                let endsReturn = followsReturn && octet == ASCII.Code.lf.underlying
+                followsReturn = octet == ASCII.Code.cr.underlying
+                if endsReturn { continue }
                 guard length > 0 else { throw .broken(.whitespace, in: label) }
-                guard next == body.endIndex || length == Self.lineCharacters else {
-                    throw .broken(afterLineEnd(in: body, at: next) == nil ? .lineLength : .whitespace, in: label)
-                }
-                position = next
+                isFull = length == Self.lineCharacters
                 length = 0
                 continue
             }
-            let octet = body[position].bitPattern
-            guard !isWhitespace(octet) else { throw .broken(.whitespace, in: label) }
+            followsReturn = false
+            guard isFull else { throw .broken(.lineLength, in: label) }
             guard octet < 0x80 else { throw .invalidBase64(label) }
             guard length < Self.lineCharacters else { throw .broken(.lineLength, in: label) }
             codes.append(ASCII.Code(octet))
             length += 1
-            position = body.index(after: position)
         }
         guard length == 0 else { throw .broken(.boundary, in: label) }
         guard codes.count % 4 < 2 else { throw .broken(.padding, in: label) }
         return codes
     }
 
-    @inlinable static func afterLineEnd<Bytes: Swift.Collection>(
-        in text: Bytes,
-        at position: Bytes.Index
-    ) -> Bytes.Index? where Bytes.Element == Byte {
-        guard position != text.endIndex else { return nil }
-        let next = text.index(after: position)
-        switch text[position].bitPattern {
-        case ASCII.Code.lf.underlying: return next
+    @inlinable static func suffix<Bytes: Swift.Collection>(
+        ofLineEnding text: Bytes
+    ) -> Bytes? where Bytes.Element == Byte, Bytes.SubSequence == Bytes {
+        let rest = text.dropFirst()
+        switch text.first?.bitPattern {
+        case ASCII.Code.lf.underlying: return rest
 
         case ASCII.Code.cr.underlying:
-            guard next != text.endIndex, text[next].bitPattern == ASCII.Code.lf.underlying else { return next }
-            return text.index(after: next)
+            return rest.first?.bitPattern == ASCII.Code.lf.underlying ? rest.dropFirst() : rest
 
         default: return nil
         }
     }
 
-    @usableFromInline static let lineCharacters = 64
+    @inlinable static var lineCharacters: Int { 64 }
 }
