@@ -51,7 +51,7 @@ extension IETF.RFC.`7468`.Message {
         guard let decoded = IETF.RFC.`4648`.Base64.decode(codes, strictness: .lenient) else {
             throw .invalidBase64(label)
         }
-        return decoded.map(\.bitPattern)
+        return decoded.map({ $0.bitPattern })
     }
 
     @inlinable static func laxCodes<Bytes: Swift.Collection>(
