@@ -281,7 +281,7 @@ extension IETF.RFC.`7468`.Message.Test.Integration {
 
     @Test
     func `A bundle read from octets reads as from text`() throws(IETF.RFC.`7468`.Error) {
-        let octets = Self.bundle.utf8.map(Byte.init(bitPattern:))
+        let octets = [Byte](utf8: Self.bundle)
         #expect(try [IETF.RFC.`7468`.Message](ascii: octets) == (try [IETF.RFC.`7468`.Message](ascii: Self.bundle)))
     }
 

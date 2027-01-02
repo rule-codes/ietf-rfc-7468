@@ -24,7 +24,7 @@ extension IETF.RFC.`7468`.Label: ASCII.Parseable {
     }
 
     @inlinable public init(_ text: some StringProtocol) throws(IETF.RFC.`7468`.Error) {
-        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(ascii: text)
     }
 
     @inlinable static func isLabelCharacter(_ code: ASCII.Code) -> Bool {

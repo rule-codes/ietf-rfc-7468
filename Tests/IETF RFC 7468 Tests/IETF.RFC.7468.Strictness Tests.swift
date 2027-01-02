@@ -74,7 +74,7 @@ import Testing
     @Test
     func `Reading is lax where no strictness is given`() throws(IETF.RFC.`7468`.Error) {
         let text = Self.text(body: "AA E\n")
-        let octets = text.utf8.map(Byte.init(bitPattern:))
+        let octets = [Byte](bitPatterns: text.utf8)
         let expected = IETF.RFC.`7468`.Message(label: .cms, contents: [0x00, 0x01])
         #expect(try IETF.RFC.`7468`.Message(ascii: text) == expected)
         #expect(try IETF.RFC.`7468`.Message(ascii: octets) == expected)
@@ -87,7 +87,7 @@ import Testing
     func `Several messages with text between are read strictly in order`() throws(IETF.RFC.`7468`.Error) {
         let examples = IETF.RFC.`7468`.Message.Test.examples
         let text = examples.map { "Explanatory text\r\n" + $0.text }.joined(separator: "\r\n\r\n") + "\n"
-        let octets = text.utf8.map(Byte.init(bitPattern:))
+        let octets = [Byte](bitPatterns: text.utf8)
         let messages = try [IETF.RFC.`7468`.Message](ascii: octets, strictness: .strict)
         #expect(messages.map(\.label) == examples.map(\.label))
         #expect(messages == (try [IETF.RFC.`7468`.Message](ascii: text)))
